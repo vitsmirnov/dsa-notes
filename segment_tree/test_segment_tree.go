@@ -21,7 +21,7 @@ type MinMaxSum struct {
 
 func MakeSTTest(numsSize int, minNum, maxNum int) *STTest {
 	nums := GenerateNums(numsSize, minNum, maxNum)
-	initNode := func(val int) MinMaxSum {
+	initNode := func(index int, val int) MinMaxSum {
 		return MinMaxSum{min: val, max: val, sum: val}
 	}
 	buildNode := func(leftChild, rightChild MinMaxSum, left, mid, right int) MinMaxSum {
@@ -32,7 +32,7 @@ func MakeSTTest(numsSize int, minNum, maxNum int) *STTest {
 	}
 	return &STTest{
 		nums:   nums,
-		stree:  MakeSegmentTree(nums, initNode, buildNode),
+		stree:  NewSegmentTree(nums, initNode, buildNode),
 		maxNum: maxNum,
 		minNum: minNum}
 }
@@ -67,7 +67,7 @@ func testSegmentTree() {
 
 	t := time.Now()
 	test := MakeSTTest(numsLen, minNum, maxNum)
-	if !slices.Equal(test.nums, test.stree.Items(func(node MinMaxSum) int { return node.sum })) {
+	if !slices.Equal(test.nums, test.stree.Items1(func(node MinMaxSum) int { return node.sum })) {
 		fmt.Println("nums and ST are not equal")
 	}
 	for range loopCount {
@@ -85,4 +85,25 @@ func testSegmentTree() {
 		}
 	}
 	fmt.Printf("testSegmentTree() time: %v\n", time.Since(t))
+}
+
+func testSegmentTreeItems() {
+	const numsLen = 10_000
+	const numsLenMaxAdd = 1_000
+	const minNum = -1_000_000
+	const maxNum = 1_000_000
+	const loopCount = 1_000
+
+	makeLeaf := func(index int, val int) int { return val }
+	merge := func(leftSeg, rightSeg int, _, _, _ int) int { return leftSeg + rightSeg }
+	t := time.Now()
+	for range loopCount {
+		nums := GenerateNums(numsLen+rand.IntN(numsLenMaxAdd), minNum, maxNum)
+		st := NewSegmentTree(nums, makeLeaf, merge)
+		items := st.Items(func(node int) int { return node })
+		if !slices.Equal(nums, items) {
+			fmt.Println("testSegmentTreeItems failed: Items2 are not equal ot ogiginal nums")
+		}
+	}
+	fmt.Printf("testSegmentTreeItems() time: %v\n", time.Since(t))
 }
