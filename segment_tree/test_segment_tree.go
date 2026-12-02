@@ -107,3 +107,31 @@ func testSegmentTreeItems() {
 	}
 	fmt.Printf("testSegmentTreeItems() time: %v\n", time.Since(t))
 }
+
+func testSegmentTreePanics() {
+	// defer func() { fmt.Println(recover()) }()
+
+	const numsLen = 10
+	const minNum = -10
+	const maxNum = 10
+
+	makeLeaf := func(index int, val int) int { return val }
+	merge := func(leftSeg, rightSeg int, _, _, _ int) int { return leftSeg + rightSeg }
+
+	nums := GenerateNums(numsLen, minNum, maxNum)
+	// nums := GenerateNums(0, minNum, maxNum)
+	st := NewSegmentTree(nums, makeLeaf, merge)
+
+	st.Query(-1, numsLen-1)
+	st.Query(0, numsLen)
+	st.Query(-1, numsLen)
+	st.Query(0, numsLen-1)
+
+	st.Query(1, 1)
+	st.Query(2, 1)
+
+	st.Update(-1, 0)
+	st.Update(numsLen, 0)
+	st.Update(0, 0)
+	st.Update(numsLen-1, 0)
+}

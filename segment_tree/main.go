@@ -46,6 +46,8 @@ func main() {
 
 	testSegmentTreeItems()
 
+	// testSegmentTreePanics()
+
 	// nums := GenerateNums(10, -10000, 10000)
 	// n := len(nums)
 	// st := MakeMinMaxSegmentTree(nums)

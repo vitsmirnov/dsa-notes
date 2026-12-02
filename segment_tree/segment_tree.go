@@ -1,8 +1,12 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
 type MakeLeafFunc[T any, E any] func(index int, val E) T
+
+// segments range: left segment: [left..mid], right segment: [mid+1..right]
 type MergeSegmentsFunc[T any] func(leftSeg, rightSeg T, left, mid, right int) T
 
 type SegmentTree[T any, E any] struct {
@@ -19,6 +23,10 @@ func NewSegmentTree[T any, E any](
 ) *SegmentTree[T, E] {
 
 	size := len(data)
+	if size == 0 {
+		panic("NewSegmentTree: empty data slice is not allowed")
+	}
+
 	st := &SegmentTree[T, E]{
 		nodes:         make([]T, size*4),
 		makeLeaf:      makeLeaf,
