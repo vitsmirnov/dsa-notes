@@ -7,6 +7,12 @@ type KeyVal[K comparable, V any] struct {
 	Val V
 }
 
+func NewKeyVal[K comparable, V any](key K, val V) KeyVal[K, V] {
+	return KeyVal[K, V]{
+		Key: key,
+		Val: val}
+}
+
 type OrdMap[K comparable, V any] struct {
 	items *list.List
 	links map[K]*list.Element
@@ -31,7 +37,7 @@ func (om *OrdMap[K, V]) Get(key K) (V, bool) {
 		var dummy V
 		return dummy, false
 	}
-	return link.Value.(V), true
+	return link.Value.(KeyVal[K, V]).Val, true
 }
 
 func (om *OrdMap[K, V]) Remove(key K) bool {
@@ -40,21 +46,22 @@ func (om *OrdMap[K, V]) Remove(key K) bool {
 		return false
 	}
 	om.items.Remove(link)
+	om.links[key] = nil
 	delete(om.links, key)
 	return true
 }
 
 func (om *OrdMap[K, V]) Exists(key K) bool {
-	_, ok := om.links[key]
-	return ok
+	_, exists := om.links[key]
+	return exists
 }
 
-// PutBack puts val with key to the back of the map if the map does not contain
+// PutBack puts key, val to the back of the map if the map does not contain
 // key yet. Otherwise it updates the value of key
 func (om *OrdMap[K, V]) PutBack(key K, val V) bool {
 	link, exists := om.links[key]
 	if exists {
-		link.Value = val
+		link.Value = KeyVal[K, V]{Key: key, Val: val}
 	} else {
 		om.links[key] = om.items.PushBack(KeyVal[K, V]{Key: key, Val: val})
 	}
@@ -64,27 +71,27 @@ func (om *OrdMap[K, V]) PutBack(key K, val V) bool {
 func (om *OrdMap[K, V]) PutFront(key K, val V) bool {
 	link, exists := om.links[key]
 	if exists {
-		link.Value = val
+		link.Value = KeyVal[K, V]{Key: key, Val: val}
 	} else {
 		om.links[key] = om.items.PushFront(KeyVal[K, V]{Key: key, Val: val})
 	}
 	return !exists
 }
 
-func (om *OrdMap[K, V]) Back() (key K, val V, ok bool) {
+func (om *OrdMap[K, V]) Back() (key K, val V, exists bool) {
 	if om.Size() == 0 {
 		return key, val, false
 	}
-	item := om.items.Back().Value.(KeyVal[K, V])
-	return item.Key, item.Val, true
+	kv := om.items.Back().Value.(KeyVal[K, V])
+	return kv.Key, kv.Val, true
 }
 
-func (om *OrdMap[K, V]) Front() (key K, val V, ok bool) {
+func (om *OrdMap[K, V]) Front() (key K, val V, exists bool) {
 	if om.Size() == 0 {
 		return key, val, false
 	}
-	item := om.items.Front().Value.(KeyVal[K, V])
-	return item.Key, item.Val, true
+	kv := om.items.Front().Value.(KeyVal[K, V])
+	return kv.Key, kv.Val, true
 }
 
 func (om *OrdMap[K, V]) InsertAfter(markKey, key K, val V) bool {
